@@ -3,6 +3,7 @@ const dfen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
 /* this defines selected piece*/
 let clicked = false;
+let checked = false;
 let selectedp = [];
 
 /* this separates the fen*/
@@ -14,8 +15,6 @@ let dot = []
 let str = []
 let des = []
 let rep ;
-
-console.log(turn)
 
 /* this is the board in matrix form*/
 let matrix = [
@@ -140,7 +139,7 @@ function handleClick(event) {
              if (row === dot[de][0] && col === dot[de][1]){
              
                  des.push([row,col])
-     
+                 
                  move(row,col)
      
                  console.log('destination')
@@ -174,7 +173,7 @@ function handleClick(event) {
           }
       
       }else if (turn === 'b'){
-      
+          
           let bpiece = piece_atp(index)
           if (isUpperCase(bpiece)) {
           
@@ -220,7 +219,7 @@ function wpawn_movement(index){
         
         if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
             
-            console.log('above')
+            break;
             
         }else{
             
@@ -260,7 +259,7 @@ function bpawn_movement(index){
         
         if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
             
-            console.log('above')
+            break;
             
         }else{
             
@@ -268,8 +267,11 @@ function bpawn_movement(index){
             
                 if(is_there(frow,fcol)) {
                 
-                    result.push([frow,fcol])
-                    console.log("there is a piece")
+                    if (is_enemy(frow,fcol)) {
+                
+                        result.push([frow, fcol])
+                    
+                    }
                 }
             
             }else if (bpawn[j][0] === 2){
@@ -304,12 +306,19 @@ function queen_movement(index) {
             let fcol = col + fq[r][1]
             if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
                 
-                console.log('above index')
+                break;
                 
             }else if (is_there(frow,fcol)) {
                 
-                result.push([frow, fcol])
-                break;
+                if (is_enemy(frow,fcol)) {
+                
+                    result.push([frow, fcol])
+                    break;
+                }else {
+                    
+                    break;
+                }
+                
             }else {
                 
                 result.push([frow ,fcol])
@@ -335,12 +344,19 @@ function rook_movement(index) {
             let fcol = col + fq[r][1]
             if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
                 
-                console.log('above index')
+                break;
                 
             }else if (is_there(frow,fcol)) {
                 
-                result.push([frow, fcol])
-                break;
+                if (is_enemy(frow,fcol)) {
+                
+                    result.push([frow, fcol])
+                    break;
+                }else {
+                    
+                    break;
+                }
+                
             }else {
                 
                 result.push([frow ,fcol])
@@ -366,12 +382,19 @@ function bishop_movement(index) {
             let fcol = col + fq[r][1]
             if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
                 
-                console.log('above index')
+                break;
                 
             }else if (is_there(frow,fcol)) {
                 
-                result.push([frow, fcol])
-                break;
+                if (!is_enemy(frow,fcol)) {
+                
+                    result.push([frow, fcol])
+                    break;
+                }else {
+                    
+                    break;
+                }
+                
             }else {
                 
                 result.push([frow ,fcol])
@@ -399,7 +422,12 @@ function knight_movement(index) {
             
         }else if(is_there(frow,fcol)){
             
-            result.push([frow, fcol])
+            if (is_enemy(frow,fcol)) {
+                
+                result.push([frow, fcol])
+                
+            }
+            
             
         }else{
             
@@ -423,17 +451,15 @@ function king_movement(index) {
         
         if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
             
-            console.log('above')
+            continue;
             
         }else if(is_there(frow,fcol)){
             
-            if (is_mpiece(frow,fcol)) {
+            if (is_enemy(frow,fcol)) {
                 
                 result.push([frow, fcol])
                 
             }
-            //result.push([frow, fcol])
-            //break;
             
         }else{
             
@@ -455,65 +481,27 @@ function move(row,col) {
     const destination = document.querySelector(`.sqr[data-position="${row}-${col}"]`);
     
     let piece = piece_atrc(strr,strc)
+    let dpiece = piece_atrc(row,col)
     
-    if(turn === 'w'){
+    matrix[strr][strc] = '';
+    matrix[row][col] = piece;
+    
+    if (is_incheck()) {
         
-        if(isLowerCase(piece_atrc(row,col))){
-            
-            matrix[strr][strc] = '';
-            starting.textContent = getPieceSymbol('');
-            matrix[row][col] = piece;
-            destination.textContent = getPieceSymbol(piece);
-    
-            turn = (turn === 'w') ? 'b' : 'w';
-    
-            reset()
-            
-        }else if(destination.textContent === '•'){
-            
-            matrix[strr][strc] = '';
-            starting.textContent = getPieceSymbol('');
-            matrix[row][col] = piece;
-            destination.textContent = getPieceSymbol(piece);
-    
-            turn = (turn === 'w') ? 'b' : 'w';
-    
-            reset()
-            
-        }//else{
-            
-            //console.log('my piece')
-            //reset()
-            
-        //}
+        matrix[strr][strc] = piece;
+        matrix[row][col] = dpiece;
         
-    }else if(turn === 'b'){
+        return;
+    }else{
         
-        if(isUpperCase(piece_atrc(row,col))){
-            
-            matrix[strr][strc] = '';
-            starting.textContent = getPieceSymbol('');
-            matrix[row][col] = piece;
-            destination.textContent = getPieceSymbol(piece);
-    
-            turn = (turn === 'w') ? 'b' : 'w';
-    
-            reset()
-            
-        }else if(destination.textContent === '•'){
-            
-            matrix[strr][strc] = '';
-            starting.textContent = getPieceSymbol('');
-            matrix[row][col] = piece;
-            destination.textContent = getPieceSymbol(piece);
-    
-            turn = (turn === 'w') ? 'b' : 'w';
-    
-            reset()
-            
-        }
+        starting.textContent = '';
+        destination.textContent = getPieceSymbol(piece);
+        turn = (turn === 'w') ? 'b' : 'w'
         
+        reset()
     }
+    
+    
     
 }
 
@@ -647,13 +635,17 @@ function is_mpiecep(pos) {
     
 }
 
-function is_mpiece(row , col) {
+function is_enemy(row , col) {
     
     //let [row,col] = fconv(pos)
     
     if (turn === 'w') {
         
         if(isUpperCase(piece_atrc(row,col))){
+            
+            return false
+            
+        }else if(matrix[row][col] === ''){
             
             return false
             
@@ -666,6 +658,10 @@ function is_mpiece(row , col) {
     }else if(turn === 'b'){
         
         if(isLowerCase(piece_atrc(row,col))){
+            
+            return false
+            
+        }else if(matrix[row][col] === ''){
             
             return false
             
@@ -717,28 +713,97 @@ function piece_atrc(r,c) {
 
 function is_incheck() {
     
-    let result = []
-    let [row,col] = fconv(index)
-    for(let q = 0; q < 8; q++){
+    let qen = (turn === 'w') ? 'q' : 'Q';
+    let rok = (turn === 'w') ? 'r' : 'R';
+    let bsp = (turn === 'w') ? 'b' : 'B';
+    let kig = (turn === 'w') ? 'n' : 'N';
+    let row = 7
+    let col = 4
+    let check = false
+    
+    let whichking = (turn === 'w') ? 'K' : 'k';
+    
+    outerloop:
+    for(let r = 0;r < matrix.length; r++){
         
-        let fq = queen[q]
-        for(let r = 0 ; r < 7; r++){
+        for(let c = 0; c < matrix[r].length; c++){
             
-            let frow = row + fq[r][0]
-            let fcol = col + fq[r][1]
-            if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
+            if (matrix[r][c] === whichking) {
                 
-                console.log('above index')
+                row = r
+                col = c
+                break outerloop;
                 
-            }else {
-                
-                result.push([frow ,fcol])
             }
             
         }
         
     }
     
+    for (let rrow = 0; rrow < 4; rrow++){
+        
+        let ro = queen[rrow];
+        
+        for (rcol = 0; rcol < ro.length; rcol++) {
+            
+            let frow = row + ro[rcol][0];
+            let fcol = col + ro[rcol][1];
+            
+            if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7) {
+                
+                break;
+            }
+            
+            let target = piece_atrc(frow, fcol);
+            
+            if (target === '') {
+                
+                continue;
+            }
+
+            if ((target === rok || target === qen) && is_enemy(frow, fcol)) {
+                
+                check = true;
+                break;
+            }
+            
+            break;
+        }
+        
+    }
+    
+    for (let brow = 4; brow < 8; brow++){
+        
+        let bs = queen[brow];
+        
+        for (bcol = 0; bcol < bs.length; bcol++) {
+            
+            let frow = row + bs[bcol][0];
+            let fcol = col + bs[bcol][1];
+            
+            if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7) {
+                
+                break;
+            }
+            
+            let target = piece_atrc(frow, fcol);
+            
+            if (target === '') {
+                
+                continue;
+            }
+
+            if ((target === bsp || target === qen) && is_enemy(frow, fcol)) {
+                
+                check = true;
+                break;
+            }
+            
+            break;
+        }
+        
+    }
+              
     for(let N = 0; N < 8; N++){
         
         let frow = row + knight[N][0]
@@ -746,17 +811,36 @@ function is_incheck() {
         
         if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
             
-            console.log('above')
+            continue;
             
-        }else{
+        }else if(piece_atrc(frow,fcol) === kig){
             
-            result.push([frow, fcol])
+            console.log('in check')
+            check = true
             
         }
         
     }
     
-    return result
+    let pawnStep = (turn === 'w') ? -1 : 1;
+    let pawnPiece = (turn === 'w') ? 'p' : 'P';
+    for (let dc of [-1, 1]) {
+        
+        let r = row + pawnStep;
+        let c = col + dc;
+        
+        if (r >= 0 && r < 8 && c >= 0 && c < 8) {
+            
+            if (piece_atrc(r, c) === pawnPiece) {
+                
+                check = true;
+                break;
+            }
+        }
+    }
+    
+    //if (check) return check; 
+    
+    return check
     
 }
-
