@@ -310,7 +310,7 @@ function queen_movement(index) {
                 
             }else if (is_there(frow,fcol)) {
                 
-                if (!is_enemy(frow,fcol)) {
+                if (is_enemy(frow,fcol)) {
                 
                     result.push([frow, fcol])
                     break;
@@ -348,7 +348,7 @@ function rook_movement(index) {
                 
             }else if (is_there(frow,fcol)) {
                 
-                if (!is_enemy(frow,fcol)) {
+                if (is_enemy(frow,fcol)) {
                 
                     result.push([frow, fcol])
                     break;
@@ -422,7 +422,7 @@ function knight_movement(index) {
             
         }else if(is_there(frow,fcol)){
             
-            if (!is_enemy(frow,fcol)) {
+            if (is_enemy(frow,fcol)) {
                 
                 result.push([frow, fcol])
                 
@@ -455,13 +455,11 @@ function king_movement(index) {
             
         }else if(is_there(frow,fcol)){
             
-            if (!is_enemy(frow,fcol)) {
+            if (is_enemy(frow,fcol)) {
                 
                 result.push([frow, fcol])
                 
             }
-            //result.push([frow, fcol])
-            //break;
             
         }else{
             
@@ -485,104 +483,25 @@ function move(row,col) {
     let piece = piece_atrc(strr,strc)
     let dpiece = piece_atrc(row,col)
     
-    if(turn === 'w'){
+    matrix[strr][strc] = '';
+    matrix[row][col] = piece;
+    
+    if (is_incheck()) {
         
-        if(isLowerCase(piece_atrc(row,col))){
-            
-            matrix[strr][strc] = '';
-            matrix[row][col] = piece;
-                
-            if(is_incheck()){
-                    
-                matrix[strr][strc] = piece;
-                matrix[row][col] = dpiece;
-                       
-            }else{
-                    
-                starting.textContent = getPieceSymbol('');
-                destination.textContent = getPieceSymbol(piece);
-                
-                turn = (turn === 'w') ? 'b' : 'w';
-                        
-            }
-            
-            reset()
-            
-        }else if(destination.textContent === '•'){
-            
-             matrix[strr][strc] = '';
-            matrix[row][col] = piece;
-                
-            if(is_incheck()){
-                    
-                matrix[strr][strc] = piece;
-                matrix[row][col] = dpiece;
-                       
-            }else{
-                    
-                starting.textContent = getPieceSymbol('');
-                destination.textContent = getPieceSymbol(piece);
-                
-                turn = (turn === 'w') ? 'b' : 'w';
-                        
-            }
-            
-            reset()
-            
-        }//else{
-            
-            //console.log('my piece')
-            //reset()
-            
-        //}
+        matrix[strr][strc] = piece;
+        matrix[row][col] = dpiece;
         
-    }else if(turn === 'b'){
+        return;
+    }else{
         
-        if(isUpperCase(piece_atrc(row,col))){
-            
-             matrix[strr][strc] = '';
-            matrix[row][col] = piece;
-                
-            if(is_incheck()){
-                    
-                matrix[strr][strc] = piece;
-                matrix[row][col] = dpiece;
-                       
-            }else{
-                    
-                starting.textContent = getPieceSymbol('');
-                destination.textContent = getPieceSymbol(piece);
-                
-                turn = (turn === 'w') ? 'b' : 'w';
-                        
-            }
-            
-            reset()
-            
-        }else if(destination.textContent === '•'){
-            
-             matrix[strr][strc] = '';
-            matrix[row][col] = piece;
-                
-            if(is_incheck()){
-                    
-                matrix[strr][strc] = piece;
-                matrix[row][col] = dpiece;
-                       
-            }else{
-                    
-                starting.textContent = getPieceSymbol('');
-                destination.textContent = getPieceSymbol(piece);
-                
-                turn = (turn === 'w') ? 'b' : 'w';
-                        
-            }
-            
-            reset()
-            
-        }
+        starting.textContent = '';
+        destination.textContent = getPieceSymbol(piece);
+        turn = (turn === 'w') ? 'b' : 'w'
         
+        reset()
     }
+    
+    
     
 }
 
@@ -724,7 +643,7 @@ function is_enemy(row , col) {
         
         if(isUpperCase(piece_atrc(row,col))){
             
-            return true
+            return false
             
         }else if(matrix[row][col] === ''){
             
@@ -732,7 +651,7 @@ function is_enemy(row , col) {
             
         }else {
             
-            return false
+            return true
             
         }
         
@@ -740,7 +659,7 @@ function is_enemy(row , col) {
         
         if(isLowerCase(piece_atrc(row,col))){
             
-            return true
+            return false
             
         }else if(matrix[row][col] === ''){
             
@@ -748,7 +667,7 @@ function is_enemy(row , col) {
             
         }else{
             
-            return false
+            return true
             
         }
         
@@ -794,21 +713,15 @@ function piece_atrc(r,c) {
 
 function is_incheck() {
     
-    let result = []
+    let qen = (turn === 'w') ? 'q' : 'Q';
+    let rok = (turn === 'w') ? 'r' : 'R';
+    let bsp = (turn === 'w') ? 'b' : 'B';
+    let kig = (turn === 'w') ? 'n' : 'N';
     let row = 7
     let col = 4
-    let whichking = 'k'
     let check = false
     
-    if (turn === 'w') {
-        
-        whichking = 'K'
-        
-    }else if(turn === 'b'){
-        
-        whichking = 'k'
-        
-    }
+    let whichking = (turn === 'w') ? 'K' : 'k';
     
     outerloop:
     for(let r = 0;r < matrix.length; r++){
@@ -827,61 +740,70 @@ function is_incheck() {
         
     }
     
-    for(let q = 0; q < 4; q++){
+    for (let rrow = 0; rrow < 4; rrow++){
         
-        let fq = queen[q]
-        for(let r = 0 ; r < 7; r++){
+        let ro = queen[rrow];
+        
+        for (rcol = 0; rcol < ro.length; rcol++) {
             
-            let frow = row + fq[r][0]
-            let fcol = col + fq[r][1]
-            if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
-                
-               break;
-                
-            }else if(is_enemy(frow,fcol)) {
+            let frow = row + ro[rcol][0];
+            let fcol = col + ro[rcol][1];
+            
+            if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7) {
                 
                 break;
-                
-            }else if (piece_atrc(frow,fcol).toLowerCase() === 'R' || piece_atrc(frow,fcol).toLowerCase() === 'Q') {
-                
-                console.log('in check')
-                check = true
-                result.push([frow, fcol])
-                break;
-                
             }
             
+            let target = piece_atrc(frow, fcol);
+            
+            if (target === '') {
+                
+                continue;
+            }
+
+            if ((target === rok || target === qen) && is_enemy(frow, fcol)) {
+                
+                check = true;
+                break;
+            }
+            
+            break;
         }
         
     }
     
-    for(let q = 4; q < 8; q++){
+    for (let brow = 4; brow < 8; brow++){
         
-        let fq = queen[q]
-        for(let r = 0 ; r < 7; r++){
+        let bs = queen[brow];
+        
+        for (bcol = 0; bcol < bs.length; bcol++) {
             
-            let frow = row + fq[r][0]
-            let fcol = col + fq[r][1]
-            if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
-                
-                break;                
-            }else if(is_enemy(frow,fcol)) {
+            let frow = row + bs[bcol][0];
+            let fcol = col + bs[bcol][1];
+            
+            if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7) {
                 
                 break;
-                
-            }else if (piece_atrc(frow,fcol).toLowerCase() === 'b' || piece_atrc(frow,fcol).toLowerCase() === 'q') {
-                
-                console.log('in check')
-                check = true
-                result.push([frow, fcol])
-                break;
-                
             }
             
+            let target = piece_atrc(frow, fcol);
+            
+            if (target === '') {
+                
+                continue;
+            }
+
+            if ((target === bsp || target === qen) && is_enemy(frow, fcol)) {
+                
+                check = true;
+                break;
+            }
+            
+            break;
         }
         
     }
-    
+              
     for(let N = 0; N < 8; N++){
         
         let frow = row + knight[N][0]
@@ -891,19 +813,33 @@ function is_incheck() {
             
             continue;
             
-        }else if(is_enemy(frow,fcol)){
-            
-            continue;
-            
-        }else if(piece_atrc(frow,fcol).toLowerCase() === 'n'){
+        }else if(piece_atrc(frow,fcol) === kig){
             
             console.log('in check')
             check = true
-            result.push([frow, fcol])
             
         }
         
     }
+    
+    let pawnStep = (turn === 'w') ? -1 : 1;
+    let pawnPiece = (turn === 'w') ? 'p' : 'P';
+    for (let dc of [-1, 1]) {
+        
+        let r = row + pawnStep;
+        let c = col + dc;
+        
+        if (r >= 0 && r < 8 && c >= 0 && c < 8) {
+            
+            if (piece_atrc(r, c) === pawnPiece) {
+                
+                check = true;
+                break;
+            }
+        }
+    }
+    
+    //if (check) return check; 
     
     return check
     
