@@ -33,7 +33,8 @@ const wpawn = [[-1,0],[-2,0],[-1,-1],[-1,1]];
 const bpawn = [[1,0],[2,0],[1,-1],[1,1]];
 const king = [[1,-1],[1,0],[1,1],
               [0,-1],[0,1],
-              [-1,-1],[-1,0],[-1,1]
+              [-1,-1],[-1,0],[-1,1],
+              [0,-2],[0,2]
 ]
 const knight = [[-2,1],[-2,-1],
                 [-1,2],[1,2],
@@ -196,7 +197,7 @@ function handleClick(event) {
       if(is_there(dot[i][0],dot[i][1]) === false) {
           
           const square = document.querySelector(`.sqr[data-position="${dot[i][0]}-${dot[i][1]}"]`);
-          square.textContent = getPieceSymbol('•');  // display the piece
+          square.textContent = getPieceSymbol('•');
           
       }
       
@@ -444,7 +445,7 @@ function king_movement(index) {
     
     let result = []
     let [row,col] = fconv(index)
-    for(let k = 0; k < 8; k++){
+    for(let k = 0; k < 10; k++){
         
         let frow = row + king[k][0]
         let fcol = col + king[k][1]
@@ -452,6 +453,14 @@ function king_movement(index) {
         if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
             
             continue;
+            
+        }else if(king[k][1] === -2 || king[k][1] === 2) {
+            console.log('eval castle')
+            if (castle(king[k][1])){
+                
+                result.push([frow, fcol])
+                
+            }
             
         }else if(is_there(frow,fcol)){
             
@@ -483,25 +492,76 @@ function move(row,col) {
     let piece = piece_atrc(strr,strc)
     let dpiece = piece_atrc(row,col)
     
-    matrix[strr][strc] = '';
-    matrix[row][col] = piece;
-    
-    if (is_incheck()) {
+    if ((piece === 'K' || piece === 'k') && Math.abs(col - strc) === 2) {
         
-        matrix[strr][strc] = piece;
-        matrix[row][col] = dpiece;
+        let isKingside = (col > strc);
+        let rookFromCol, rookToCol;
         
-        return;
-    }else{
+        if (isKingside) {
+            
+            rookFromCol = 7;
+            rookToCol = 5;
+            
+        } else {
+            
+            rookFromCol = 0;
+            rookToCol = 3;
+        }
+        
+        let rookRow = strr;
+        let rookPiece = matrix[rookRow][rookFromCol];
+        
+        matrix[strr][strc] = '';
+        matrix[row][col] = piece;
+        matrix[rookRow][rookToCol] = rookPiece;
+        matrix[rookRow][rookFromCol] = '';
+        
+        if (is_incheck()) {
+            
+            matrix[strr][strc] = piece;
+            matrix[row][col] = '';
+            
+            matrix[rookRow][rookFromCol] = rookPiece;
+            matrix[rookRow][rookToCol] = '';
+            
+            reset();
+            return;
+        }
         
         starting.textContent = '';
         destination.textContent = getPieceSymbol(piece);
-        turn = (turn === 'w') ? 'b' : 'w'
         
-        reset()
+        let rookStartSqr = document.querySelector(`.sqr[data-position="${rookRow}-${rookFromCol}"]`);
+        let rookEndSqr = document.querySelector(`.sqr[data-position="${rookRow}-${rookToCol}"]`);
+        
+        rookEndSqr.textContent = rookStartSqr.textContent;
+        rookStartSqr.textContent = '';
+        turn = (turn === 'w') ? 'b' : 'w';
+        
+        reset();
+        return;
+    }else{
+    
+        matrix[strr][strc] = '';
+        matrix[row][col] = piece;
+    
+        if (is_incheck()) {
+        
+            matrix[strr][strc] = piece;
+            matrix[row][col] = dpiece;
+        
+            return;
+        }else{
+        
+            starting.textContent = '';
+            destination.textContent = getPieceSymbol(piece);
+            turn = (turn === 'w') ? 'b' : 'w'
+        
+            reset()
+        }
+        
     }
-    
-    
+      
     
 }
 
@@ -843,4 +903,65 @@ function is_incheck() {
     
     return check
     
+}
+
+function castle(kingk) {
+  
+  let whichking = (turn === 'w') ? 'K' : 'k';
+  let whichrook = (turn === 'w') ? 'R' : 'r';
+
+  if (turn === 'w') {
+      
+      if (kingk === -2) {
+        
+          if (matrix[7][4] === whichking && matrix[7][0] === whichrook) {
+        
+              return true;
+          } else {
+          
+              sep[2][0] = '-';
+              return false;                
+          }
+      
+      } else if (kingk === 2) {
+    
+          if (matrix[7][4] === whichking && matrix[7][7] === whichrook) {
+        
+              return true;
+        
+          } else {
+      
+              sep[2][1] = '-';
+              return false;
+        
+          }
+      
+      }
+    
+  } else if (turn === 'b') {  
+           
+      if (kingk === -2) {  
+              
+          if (matrix[0][4] === whichking && matrix[0][0] === whichrook) {
+      
+              return true;
+        
+          } else {
+              
+              sep[2][2] = '-';
+              return false;
+          }
+              
+      } else if (kingk === 2) {
+      
+          if (matrix[0][4] === whichking && matrix[0][7] === whichrook) {
+        
+              return true;
+          } else {
+              sep[2][3] = '-';
+              return false;
+          }
+      }
+  }
+  return false;
 }
