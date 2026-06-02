@@ -1,4 +1,4 @@
-# this Is a a chess board 
+# this Is a chess board 
 
 The chess board is written in JavaScript 
 To start using the board download the files
