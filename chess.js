@@ -387,7 +387,7 @@ function bishop_movement(index) {
                 
             }else if (is_there(frow,fcol)) {
                 
-                if (!is_enemy(frow,fcol)) {
+                if (is_enemy(frow,fcol)) {
                 
                     result.push([frow, fcol])
                     break;
