@@ -14,6 +14,7 @@ let turn = sep[1]
 let dot = []
 let str = []
 let des = []
+let c_promo ;
 let rep ;
 
 /* this is the board in matrix form*/
@@ -104,7 +105,7 @@ function getPieceSymbol(letter) {
     'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙'
   };
   return symbols[letter] || letter;
-} 
+}
 
 /* adds event listener to all divs*/
 for (let i = 0; i < 64; i++) {
@@ -220,28 +221,30 @@ function wpawn_movement(index){
         
         if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
             
-            break;
+            continue;
             
         }else{
             
             if (wpawn[j][1] === -1 || wpawn[j][1] === 1) {
             
                 if(is_there(frow,fcol)) {
-                
-                    result.push([frow,fcol])
-                    console.log("there is a piece")
+                    if(is_enemy(frow, fcol)){
+                        result.push([frow,fcol])
+                        console.log("there is a piece")
+                    }
                 }
             
             }else if (wpawn[j][0] === -2){
             
-                if (row === 6) {
+                if (row === 6 && matrix[row - 1][col] === '') {
                 
                     result.push([frow,fcol])
                     console.log("can move 2 sqr")
                 }
             } else {
-            
-                result.push([frow,fcol])
+                if(!is_there(frow, fcol)){
+                    result.push([frow,fcol])
+                }
             }
         }
     }
@@ -260,19 +263,17 @@ function bpawn_movement(index){
         
         if (frow < 0 || frow > 7 || fcol < 0 || fcol > 7){
             
-            break;
+            continue;
             
         }else{
             
             if (bpawn[j][1] === -1 || bpawn[j][1] === 1) {
-            
+                
                 if(is_there(frow,fcol)) {
-                
-                    if (is_enemy(frow,fcol)) {
-                
-                        result.push([frow, fcol])
                     
-                    }
+                    if(is_enemy(frow, fcol)){
+                        result.push([frow, fcol])
+                    }   
                 }
             
             }else if (bpawn[j][0] === 2){
@@ -552,17 +553,54 @@ function move(row,col) {
         
             return;
         }else{
-        
+
             starting.textContent = '';
-            destination.textContent = getPieceSymbol(piece);
-            turn = (turn === 'w') ? 'b' : 'w'
+
+            if(promote(turn) === true){
+                (turn === "w") ? destination.textContent = getPieceSymbol("Q") : destination.textContent = getPieceSymbol("q");
+            }else{
         
+                destination.textContent = getPieceSymbol(piece)
+            }
+
+            /*checks checkmet*/
+            
+            turn = (turn === 'w') ? 'b' : 'w';
             reset()
         }
         
     }
-      
-    
+}
+function promote(turn){
+    if(turn === "w"){
+        for(let p = 0; p <= 7; p++){
+
+            let [placer, placec] = fconv(p)
+            if (matrix[placer][placec] == "P"){
+
+                matrix[placer] [placec] = "Q";
+                
+                return true;
+            }
+        }
+            
+    }
+    if (turn === "b"){
+        for(let b = 63; b >= 56; b--){
+
+            let [placer, placec] = fconv(b)
+            if(matrix[placer][placec] == "p"){
+
+                matrix[placer][placec] = "q";
+
+                return true;
+            }
+        }
+            
+    }
+
+    return false;
+       
 }
 
 /* 
